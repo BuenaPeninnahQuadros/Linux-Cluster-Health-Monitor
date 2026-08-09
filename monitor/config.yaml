@@ -1,0 +1,22 @@
+nodes:
+  - name: node-a
+    host: 127.0.0.1
+    port: 9001
+
+  - name: node-b
+    host: 127.0.0.1
+    port: 9002
+
+  - name: node-c
+    host: 127.0.0.1
+    port: 9003
+
+thresholds:
+  cpu:    90    # percent — DEGRADED if exceeded
+  memory: 90    # percent — DEGRADED if exceeded
+  disk:   85    # percent — DEGRADED if exceeded
+
+monitor:
+  timeout_ms:      500   # per-node TCP timeout
+  max_concurrency: 5     # max simultaneous health checks (semaphore bound)
+  log_path:        monitor.log

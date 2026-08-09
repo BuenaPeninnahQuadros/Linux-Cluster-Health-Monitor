@@ -1,0 +1,26 @@
+nodes:
+  - name: node-a
+    host: node-a    # resolved by Docker DNS within the cluster network
+    port: 9001
+
+  - name: node-b
+    host: node-b
+    port: 9001
+
+  - name: node-c
+    host: node-c
+    port: 9001
+
+  - name: node-d
+    host: node-d
+    port: 9001
+
+thresholds:
+  cpu:    90
+  memory: 90
+  disk:   85
+
+monitor:
+  timeout_ms:      800   # slightly higher for inter-container latency
+  max_concurrency: 4
+  log_path:        /app/monitor.log

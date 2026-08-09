@@ -1,0 +1,30 @@
+[Unit]
+Description=Cluster Node Health Agent — %i
+Documentation=https://github.com/your-repo/cluster-health-monitor
+After=network.target
+
+[Service]
+Type=simple
+
+# Template unit: instantiate with node name, e.g.:
+#   systemctl start node-agent@node-a
+#   systemctl start node-agent@node-b
+#
+# %i expands to the instance name (e.g. "node-a").
+# Each instance reads its port from /etc/node-agent/%i.env:
+#   PORT=9001
+EnvironmentFile=/etc/node-agent/%i.env
+ExecStart=/usr/bin/python3 /opt/cluster-health-monitor/agent/node_agent.py \
+    ${PORT} %i 0.0.0.0
+
+Restart=on-failure
+RestartSec=5s
+User=nobody
+NoNewPrivileges=true
+
+# Logs available via: journalctl -u node-agent@node-a -f
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

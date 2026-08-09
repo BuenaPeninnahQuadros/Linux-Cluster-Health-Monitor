@@ -1,0 +1,83 @@
+# docker/docker-compose.yml
+#
+# Multi-node simulation for the Linux Cluster Health Monitor.
+#
+# Starts four independent node agents (node-a through node-d) and one
+# monitor, all on an isolated Docker bridge network. Node agents read
+# real /proc metrics from their container and respond to HEALTHCHECK
+# requests. The monitor uses Docker DNS hostnames (node-a, node-b, …)
+# for discovery rather than hardcoded IPs.
+#
+# Usage:
+#   cd docker
+#   docker compose up --build
+#
+# To simulate a failure:
+#   docker compose stop node-b        # → UNREACHABLE (connection refused)
+#   docker compose pause node-c       # → TIMEOUT (port open, no response)
+#
+# To watch the monitor live:
+#   docker compose logs -f monitor
+
+services:
+
+  node-a:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: python3 agent/node_agent.py 9001 node-a 0.0.0.0
+    hostname: node-a
+    networks:
+      - cluster
+    restart: on-failure
+
+  node-b:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: python3 agent/node_agent.py 9001 node-b 0.0.0.0
+    hostname: node-b
+    networks:
+      - cluster
+    restart: on-failure
+
+  node-c:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: python3 agent/node_agent.py 9001 node-c 0.0.0.0
+    hostname: node-c
+    networks:
+      - cluster
+    restart: on-failure
+
+  node-d:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: python3 agent/node_agent.py 9001 node-d 0.0.0.0
+    hostname: node-d
+    networks:
+      - cluster
+    restart: on-failure
+
+  monitor:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: python3 monitor/cluster_monitor.py --config /app/monitor/config.yaml --watch 10
+    hostname: monitor
+    networks:
+      - cluster
+    volumes:
+      # Mount Docker-specific config (uses hostnames, not 127.0.0.1)
+      - ./config.docker.yaml:/app/monitor/config.yaml:ro
+    depends_on:
+      - node-a
+      - node-b
+      - node-c
+      - node-d
+
+networks:
+  cluster:
+    driver: bridge

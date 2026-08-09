@@ -1,0 +1,25 @@
+[Unit]
+# systemd unit file — shows how this agent would run as a managed
+# background service on a real Linux host, instead of a manual foreground
+# process. Not required to run the demo, but demonstrates understanding
+# of how production services are actually deployed/managed on Linux.
+Description=Node Health Agent (simulated cluster node)
+After=network.target
+
+[Service]
+Type=simple
+# %i lets one unit template be instantiated for multiple nodes, e.g.:
+#   systemctl start node-agent@9001
+# where 9001 is passed in as the port.
+ExecStart=/usr/bin/python3 /opt/linux-health-monitor/node_agent.py %i node-%i
+Restart=on-failure
+RestartSec=5s
+User=nobody
+NoNewPrivileges=true
+
+# journalctl -u node-agent@9001 would then show this service's logs
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+# Benchmark run: 2026-08-09T19:08:26Z
+
+──────────────────────────────────────────────────────────────────────
+20-node benchmark results
+──────────────────────────────────────────────────────────────────────
+Mode                       Time     Results  Concurrency
+──────────────────────  ────────  ──────────  ───────────
+Sequential               1.885s       20/20            —
+Naive concurrent         0.125s  12/20 ⚠ DATA LOSS            —
+Locked (mutex)           0.123s       20/20            —
+Bounded (sem=5)          0.421s       20/20            5
+──────────────────────────────────────────────────────────────────────
+
+Story: Sequential → bottleneck → parallel → race condition →
+       Lock fixes correctness → unbounded unsafe → Semaphore bounds it
